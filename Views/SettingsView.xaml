@@ -1,0 +1,494 @@
+<UserControl x:Class="WinImageDriverIntegrator.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:WinImageDriverIntegrator.Controls"
+             Background="{DynamicResource ContentBgBrush}">
+  <Grid Margin="30,26">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
+      <TextBlock Style="{StaticResource PageSub}"
+                 Text="Cleanup and provisioning applied to every ticked edition during the build."/>
+    </StackPanel>
+
+    <TabControl Grid.Row="1" Margin="0,14,0,0" Background="Transparent" BorderThickness="0">
+
+      <!-- DEBLOAT -->
+      <TabItem Header="Debloat">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <StackPanel>
+              <CheckBox x:Name="chkEnable" Content="Remove built-in consumer apps (debloat)"
+                        FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"
+                        Checked="chkEnable_Toggled" Unchecked="chkEnable_Toggled"/>
+              <TextBlock Margin="0,6,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         Text="Removes the selected in-box apps (provisioned appx) from the image so they never appear for new users. Only apps actually present in the image are removed &#8211; anything absent is skipped. Nothing here touches the apps in the protected list below."/>
+
+              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="btnRecommended" Style="{StaticResource GhostButton}" Content="Recommended" Margin="0,0,8,0" Click="btnRecommended_Click"/>
+                <Button x:Name="btnAll" Style="{StaticResource GhostButton}" Content="Select all" Margin="0,0,8,0" Click="btnAll_Click"/>
+                <Button x:Name="btnNone" Style="{StaticResource GhostButton}" Content="Clear" Click="btnNone_Click"/>
+              </StackPanel>
+
+              <StackPanel x:Name="panelApps" Margin="0,14,0,0"/>
+
+              <Border Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12" Margin="0,14,0,0">
+                <StackPanel>
+                  <TextBlock Text="Always kept (protected)" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+                  <TextBlock Margin="0,4,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                             Text="Microsoft Store, Calculator, Notepad, Photos, Paint, Snipping Tool. These are never removed &#8211; stripping core apps can break the Store, updates, or the shell."/>
+                </StackPanel>
+              </Border>
+
+              <CheckBox x:Name="chkBlockConsumer" Margin="0,16,0,0"
+                        Content="Block consumer app auto-install (WhatsApp, Spotify, etc.)"
+                        FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+              <TextBlock Margin="0,6,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         Text="Stops Windows from silently downloading promoted Store apps (WhatsApp, Spotify, Instagram, TikTok&#8230;) on first internet connection &#8211; the Content Delivery Manager. Seeds the default-user profile and the machine policy in the image, so every new user is covered. Works independently of the list above &#8211; this is why a debloated image otherwise gets those apps back once it goes online."/>
+
+              <TextBlock Margin="2,12,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         Text="Note: Copilot is increasingly governed by Windows policy &#8211; removing the app may not fully disable it on newer builds."/>
+              <TextBlock x:Name="lblCount" Margin="2,8,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}"/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- WINDOWS FEATURES -->
+      <TabItem Header="Features">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource FieldLabel}" Text="OPTIONAL WINDOWS FEATURES"/>
+              <CheckBox x:Name="chkNetFx3" Content="Enable .NET Framework 3.5 (includes 2.0 / 3.0)"
+                        FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"
+                        Margin="0,8,0,0"/>
+              <TextBlock Margin="0,6,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         Text="Turns on the .NET 3.5 optional feature in the image for older line-of-business apps that need it. .NET 4.x is already built into Windows 11, so it isn't listed here. Enabled offline during the build from the ISO's sources\sxs payload &#8211; the deployed PC never has to fetch it from Windows Update (which fails on offline or locked-down machines). Needs an ISO source: an offline WIM/ESD without that payload is skipped with a note in the build log."/>
+
+              <Border Height="1" Background="{DynamicResource LineBrush}" Margin="0,18,0,0"/>
+
+              <TextBlock Style="{StaticResource FieldLabel}" Text="RUNTIMES" Margin="0,18,0,0"/>
+              <CheckBox x:Name="chkVcRedist" Content="Include Visual C++ Runtimes (latest v14 &#8211; x64 + x86)"
+                        FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"
+                        Margin="0,8,0,0" Checked="chkVcRedist_Toggled" Unchecked="chkVcRedist_Toggled"/>
+              <CheckBox x:Name="chkVcRedistArm64" Content="Also include the ARM64 runtime (for Copilot+ / ARM devices)"
+                        FontSize="13" Foreground="{DynamicResource InkBrush}" Margin="22,8,0,0"/>
+              <TextBlock Margin="0,6,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                         Text="Downloads the latest supported Visual C++ v14 redistributables (shared across Visual Studio 2015&#8211;2026) on this PC during the build, stages them into the image, and installs them silently at first boot via SetupComplete. VC++ redists are installers, not DISM packages, so they can't be injected offline &#8211; they run once on the deployed PC. Add both x64 and x86: many 32-bit apps need the x86 runtime even on 64-bit Windows. Needs internet on this PC for the download; a failed download is logged and skipped, not fatal."/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- PROVISIONING (next slice) -->
+      <TabItem Header="Provisioning">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource FieldLabel}" Text="PROVISIONING"/>
+              <CheckBox x:Name="chkProvEnable" Content="Enable provisioning (applies to ISO / offline-image builds)"
+                        FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"
+                        Checked="chkProvEnable_Toggled" Unchecked="chkProvEnable_Toggled"/>
+
+              <StackPanel x:Name="provBody" Margin="0,14,0,0">
+
+                <!-- Local admin + OOBE -->
+                <TextBlock Text="Local administrator account + OOBE" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8"/>
+                <CheckBox x:Name="chkCreateAdmin" Content="Create a local admin account"
+                          Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8"
+                          Checked="chkCreateAdmin_Toggled" Unchecked="chkCreateAdmin_Toggled"/>
+                <StackPanel x:Name="adminBody" Margin="18,0,0,0">
+                  <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="120"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="User name" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <TextBox x:Name="txtAdminUser" Grid.Column="1" Style="{StaticResource PathBox}" IsReadOnly="False"/>
+                  </Grid>
+                  <CheckBox x:Name="chkBlankPwd" Content="No password" Foreground="{DynamicResource InkBrush}" Margin="0,0,0,6"/>
+                  <CheckBox x:Name="chkAutoLogon" Content="Auto sign-in this account" Foreground="{DynamicResource InkBrush}"/>
+                </StackPanel>
+                <CheckBox x:Name="chkBypassOobe" Content="Bypass OOBE (skip setup screens)"
+                          Foreground="{DynamicResource InkBrush}" Margin="0,10,0,0"/>
+
+                <!-- Regional / keyboard -->
+                <TextBlock Text="Regional / keyboard (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Locale" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBox x:Name="txtLocale" Grid.Column="1" Style="{StaticResource PathBox}" IsReadOnly="False"/>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Keyboard" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBox x:Name="txtKeyboard" Grid.Column="1" Style="{StaticResource PathBox}" IsReadOnly="False"/>
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="e.g. Locale en-SG, Keyboard 0409:00000409. UI language stays en-US unless a language pack is added."/>
+
+                <!-- Wallpaper -->
+                <TextBlock Text="Default wallpaper (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="txtWallpaper" Grid.Column="0" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="btnBrowseWallpaper" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowseWallpaper_Click"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Clear" Margin="6,0,0,0" Tag="{Binding ElementName=txtWallpaper}" Click="btnClearPath_Click"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="JPG only, min 1920&#215;1080 (3840&#215;2160 recommended). Becomes the default theme."/>
+
+                <!-- BGInfo -->
+                <TextBlock Text="BGInfo (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBox x:Name="txtBgInfo" Grid.Column="0" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="btnBrowseBgInfo" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowseBgInfo_Click"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Clear" Margin="6,0,0,0" Tag="{Binding ElementName=txtBgInfo}" Click="btnClearPath_Click"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Folder copied to C:\BGInfo and run at each logon."/>
+
+                <!-- Wi-Fi -->
+                <TextBlock Text="Wi-Fi (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Profile (.xml)" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBox x:Name="txtWifiProfile" Grid.Column="1" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="btnBrowseWifiProfile" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowseWifiProfile_Click"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Clear" Margin="6,0,0,0" Tag="{Binding ElementName=txtWifiProfile}" Click="btnClearPath_Click"/>
+                  </StackPanel>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Config (.ps1)" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBox x:Name="txtWifiScript" Grid.Column="1" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+                  <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button x:Name="btnBrowseWifiScript" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowseWifiScript_Click"/>
+                    <Button Style="{StaticResource GhostButton}" Content="Clear" Margin="6,0,0,0" Tag="{Binding ElementName=txtWifiScript}" Click="btnClearPath_Click"/>
+                  </StackPanel>
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Text="Profile: export with netsh (key=clear), imported for all users at first boot. Config: runs once on the target after drivers install &#8211; e.g. Set-DellProAX211WifiProfile.ps1."/>
+
+                <!-- Microsoft 365 Apps -->
+                <TextBlock Text="Microsoft 365 Apps (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <CheckBox x:Name="chkOffice" Content="Download &amp; silently install Microsoft 365 Apps at first boot"
+                          Foreground="{DynamicResource InkBrush}" Margin="0,0,0,10"
+                          Checked="chkOffice_Toggled" Unchecked="chkOffice_Toggled"/>
+                <StackPanel x:Name="officeBody" Margin="18,0,0,0">
+                  <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="120"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Edition" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <ComboBox x:Name="cmbOfficeProduct" Grid.Column="1">
+                      <ComboBoxItem Content="Microsoft 365 Apps for enterprise" Tag="O365ProPlusRetail"/>
+                      <ComboBoxItem Content="Microsoft 365 Apps for business" Tag="O365BusinessRetail"/>
+                    </ComboBox>
+                  </Grid>
+                  <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="120"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Update channel" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <ComboBox x:Name="cmbOfficeChannel" Grid.Column="1">
+                      <ComboBoxItem Content="Current" Tag="Current"/>
+                      <ComboBoxItem Content="Monthly Enterprise" Tag="MonthlyEnterprise"/>
+                      <ComboBoxItem Content="Semi-Annual Enterprise" Tag="SemiAnnual"/>
+                    </ComboBox>
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="120"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Architecture" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                    <ComboBox x:Name="cmbOfficeArch" Grid.Column="1">
+                      <ComboBoxItem Content="64-bit" Tag="64"/>
+                      <ComboBoxItem Content="32-bit" Tag="32"/>
+                    </ComboBox>
+                  </Grid>
+                </StackPanel>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="Downloads the Office Deployment Tool and installs Microsoft 365 Apps silently from Microsoft's CDN at first boot; the install language follows the image. Requires internet on the target. Runs via SetupComplete.cmd after drivers install."/>
+
+                <!-- Windows Update -->
+                <TextBlock Text="Windows Update (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <CheckBox x:Name="chkWindowsUpdate" Content="Apply Windows updates to the image during the build"
+                          Foreground="{DynamicResource InkBrush}" Margin="0,0,0,8"
+                          Checked="chkWindowsUpdate_Toggled" Unchecked="chkWindowsUpdate_Toggled"/>
+                <StackPanel x:Name="wuBody" Margin="18,0,0,0">
+                  <RadioButton x:Name="rbWuAuto" GroupName="wuMode" Foreground="{DynamicResource InkBrush}"
+                               Content="Download the latest cumulative update automatically (needs internet on this PC)"
+                               Checked="rbWuMode_Changed"/>
+                  <RadioButton x:Name="rbWuManual" GroupName="wuMode" Foreground="{DynamicResource InkBrush}" Margin="0,6,0,0"
+                               Content="Use my own update package folder (.msu / .cab)"
+                               Checked="rbWuMode_Changed"/>
+                  <Grid x:Name="wuManualBody" Margin="22,8,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="txtWuDir" Grid.Column="0" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                      <Button x:Name="btnBrowseWu" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowseWu_Click"/>
+                      <Button Style="{StaticResource GhostButton}" Content="Clear" Margin="6,0,0,0" Tag="{Binding ElementName=txtWuDir}" Click="btnClearPath_Click"/>
+                    </StackPanel>
+                  </Grid>
+                </StackPanel>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Auto mode finds the latest cumulative update for the image's Windows version on the Microsoft Update Catalog, downloads it on this PC, and slipstreams it with DISM during the build (the download can be several hundred MB). Or point at your own folder of .msu / .cab packages. Either way, DISM can't query Windows Update live for an offline image - the deployed PC still gets newer updates from Windows Update as normal."/>
+
+                <!-- Product key -->
+                <TextBlock Text="Windows product key (optional)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Product key" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <TextBox x:Name="txtProductKey" Grid.Column="1" Style="{StaticResource PathBox}" IsReadOnly="False" Margin="0,0,8,0"
+                           CharacterCasing="Upper" TextChanged="txtProductKey_TextChanged"/>
+                  <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Clear" Tag="{Binding ElementName=txtProductKey}" Click="btnClearPath_Click"/>
+                </Grid>
+                <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Type or paste the 25-character key (it's auto-capitalised). Applied to the installed OS during the specialize pass. Leave BLANK for KMS / Active Directory activation (those need no key here). Only enter a key you are licensed to use. Note: the key is stored in plaintext in the answer file (and in saved templates)."/>
+
+                <!-- Partition layout -->
+                <TextBlock Text="Partition layout (ISO clean install)" FontWeight="SemiBold"
+                           Foreground="{DynamicResource InkBrush}" Margin="0,18,0,8"/>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="Layout" VerticalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                  <ComboBox x:Name="cmbPartition" Grid.Column="1" SelectionChanged="cmbPartition_Changed">
+                    <ComboBoxItem Content="Windows default (Setup manages partitions)" Tag="default"/>
+                    <ComboBoxItem Content="OEM Ready Image - 1500 MB ESP + Recovery (wipes Disk 0)" Tag="oem"/>
+                    <ComboBoxItem Content="Standard UEFI - 500 MB ESP + Recovery (wipes Disk 0)" Tag="standard"/>
+                  </ComboBox>
+                </Grid>
+                <TextBlock x:Name="lblPartitionWarn" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Vendor-neutral UEFI/GPT layouts written into the answer file - they partition any UEFI machine (Dell, HP, Lenovo, VM) the same way. Default leaves partitioning to Windows Setup (you pick the disk during install). The presets WIPE Disk 0 and run Setup fully unattended, creating ESP + MSR + OS (fills the disk) + a WINRETOOLS recovery partition. OEM Ready Image uses a 1500 MB ESP (matches OEM factory sizing, more firmware-update headroom); Standard UEFI uses a leaner 500 MB ESP. Validate in a VM before any real machine."/>
+
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- FILES / SCRIPTS -->
+      <TabItem Header="Files / Scripts">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <StackPanel>
+
+              <!-- Scripts -->
+              <TextBlock Text="First-boot scripts (.ps1) &#8211; run in order" FontWeight="SemiBold"
+                         Foreground="{DynamicResource InkBrush}"/>
+              <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,8"
+                         Text="Up to 10 PowerShell scripts, run top-to-bottom at first boot (each waits for the previous to finish &#8211; a daisy chain). Staged to C:\WIB\Scripts and launched from SetupComplete.cmd, as SYSTEM, after drivers install. Use the order numbers to sequence dependencies."/>
+              <ItemsControl x:Name="lstScripts">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,0,0,6">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Text="{Binding OrderLabel}" VerticalAlignment="Center"
+                                 FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+                      <TextBox Grid.Column="1" Style="{StaticResource PathBox}" Margin="0,0,8,0"
+                               Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                      <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="Browse&#x2026;"
+                              Margin="0,0,6,0" Click="btnBrowseScriptRow_Click"/>
+                      <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="&#x2715;"
+                              Click="btnRemoveScriptRow_Click"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button x:Name="btnAddScript" Style="{StaticResource GhostButton}" Content="Add script&#x2026;"
+                      HorizontalAlignment="Left" Margin="0,4,0,0" Click="btnAddScript_Click"/>
+
+              <!-- Files -->
+              <TextBlock Text="First-boot files &amp; folders" FontWeight="SemiBold"
+                         Foreground="{DynamicResource InkBrush}" Margin="0,20,0,0"/>
+              <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,2,0,8"
+                         Text="Up to 10 files or folders (documents, installers, payloads). Copied to C:\WIB\Files on the deployed PC and reachable from your scripts via %WIB_FILES% &#8211; e.g. Start-Process &quot;$env:WIB_FILES\app\setup.exe&quot;. Folders keep their name under C:\WIB\Files."/>
+              <ItemsControl x:Name="lstFiles">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Grid Margin="0,0,0,6">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="30"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Grid.Column="0" Text="{Binding OrderLabel}" VerticalAlignment="Center"
+                                 FontWeight="SemiBold" Foreground="{DynamicResource MutedBrush}"/>
+                      <TextBox Grid.Column="1" Style="{StaticResource PathBox}" Margin="0,0,8,0"
+                               Text="{Binding Path, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                      <Button Grid.Column="2" Style="{StaticResource GhostButton}" Content="File&#x2026;"
+                              Margin="0,0,6,0" Click="btnFileRowFile_Click"/>
+                      <Button Grid.Column="3" Style="{StaticResource GhostButton}" Content="Folder&#x2026;"
+                              Margin="0,0,6,0" Click="btnFileRowFolder_Click"/>
+                      <Button Grid.Column="4" Style="{StaticResource GhostButton}" Content="&#x2715;"
+                              Click="btnRemoveFileRow_Click"/>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                <Button x:Name="btnAddFile" Style="{StaticResource GhostButton}" Content="Add file&#x2026;"
+                        Margin="0,0,8,0" Click="btnAddFile_Click"/>
+                <Button x:Name="btnAddFolder" Style="{StaticResource GhostButton}" Content="Add folder&#x2026;"
+                        Click="btnAddFolder_Click"/>
+              </StackPanel>
+
+              <TextBlock FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,16,0,0"
+                         Text="These run on every ticked edition. Scripts run as SYSTEM with no user logged on yet, so avoid per-user/UI actions; keep installers silent. Anything that needs the network will have it (drivers are already in). Everything is saved into build templates."/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- MSIX / APPX ADD-ONS -->
+      <TabItem Header="MSIX / AppX">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <ctrl:MsixAddOnControl x:Name="MsixAddOn"/>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Prerequisites">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,12,0,0">
+          <Border Style="{StaticResource Card}" Margin="0">
+            <StackPanel>
+              <TextBlock Style="{StaticResource FieldLabel}" Text="PREREQUISITES"/>
+              <TextBlock FontSize="13" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,14"
+                         Text="Window Image Builder needs the Windows ADK Deployment Tools (oscdimg) to write bootable ISOs, and plenty of room on the working drive for mounting, driver staging and ISO assembly. DISM ships with Windows. Use this panel to check what's present and install what's missing."/>
+
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="lblAdkDot" Grid.Column="0" Text="&#9679;" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" Foreground="{DynamicResource MutedBrush}"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Windows ADK &#8211; Deployment Tools (oscdimg)" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+                  <TextBlock x:Name="lblAdkStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Checking&#8230;"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="lblWinpeDot" Grid.Column="0" Text="&#9679;" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" Foreground="{DynamicResource MutedBrush}"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Windows PE add-on (only for boot-image servicing)" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+                  <TextBlock x:Name="lblWinpeStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Checking&#8230;"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="lblNetDot" Grid.Column="0" Text="&#9679;" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" Foreground="{DynamicResource MutedBrush}"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Internet connection" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+                  <TextBlock x:Name="lblNetStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" Text="Checking&#8230;"/>
+                </StackPanel>
+              </Grid>
+
+              <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="lblDiskDot" Grid.Column="0" Text="&#9679;" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" Foreground="{DynamicResource MutedBrush}"/>
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="Working drive free space (300 GB recommended)" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}"/>
+                  <TextBlock x:Name="lblDiskStatus" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Text="Checking&#8230;"/>
+                </StackPanel>
+              </Grid>
+
+              <StackPanel Orientation="Horizontal">
+                <Button x:Name="btnRecheck" Style="{StaticResource GhostButton}" Content="Re-check" Click="btnRecheck_Click" Margin="0,0,8,0"/>
+                <Button x:Name="btnInstallAdk" Style="{StaticResource PrimaryButton}" Content="Download &amp; install Deployment Tools" Click="btnInstallAdk_Click" Margin="0,0,8,0"/>
+                <Button x:Name="btnAdkPage" Style="{StaticResource GhostButton}" Content="Open ADK page" Click="btnAdkPage_Click"/>
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button x:Name="btnWinpePage" Style="{StaticResource GhostButton}" Content="Open WinPE add-on page" Click="btnWinpePage_Click"/>
+              </StackPanel>
+              <TextBlock x:Name="lblAdkHint" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,10,0,0"
+                         Text="Installs the minimum ADK feature only (OptionId.DeploymentTools). Requires an internet connection and administrator approval."/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+    </TabControl>
+
+    <!-- wizard -->
+    <Grid Grid.Row="2" Margin="0,18,0,0">
+      <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
+              Content="&#8592; Back" Click="btnBack_Click"/>
+      <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right"
+              Content="Next: Build &#8594;" Click="btnNext_Click"/>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,73 @@
+<UserControl x:Class="WinImageDriverIntegrator.Views.LogView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource ContentBgBrush}">
+  <Grid Margin="30,26">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <StackPanel Grid.Row="0">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Log"/>
+      <TextBlock Style="{StaticResource PageSub}"
+                 Text="Live output from the current or most recent build."/>
+    </StackPanel>
+
+    <Border x:Name="errorBanner" Grid.Row="1" Visibility="Collapsed" Background="#3A1212" BorderBrush="#EF4444"
+            BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,8,0,0">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="&#x26A0;" Foreground="#F87171" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="txtError" Foreground="#FCA5A5" FontSize="13" TextWrapping="Wrap"
+                   VerticalAlignment="Center" MaxWidth="980"/>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Grid.Row="2" Margin="0,8,0,0">
+      <ProgressBar x:Name="barBuild" Height="8" Minimum="0" Maximum="100"/>
+      <TextBlock x:Name="lblStatus" Margin="2,8,0,0" FontSize="12.5"
+                 Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"/>
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,12,0,0">
+      <TextBlock Text="Recent builds" VerticalAlignment="Center" FontSize="12.5"
+                 Foreground="{DynamicResource MutedBrush}" Margin="0,0,10,0"/>
+      <ComboBox x:Name="cboHistory" Width="430" SelectionChanged="cboHistory_SelectionChanged"/>
+      <Button x:Name="btnOpenLog" Style="{StaticResource GhostButton}" Content="Open log&#x2026;"
+              Margin="10,0,0,0" Click="btnOpenLog_Click"/>
+      <Button x:Name="btnLiveLog" Style="{StaticResource GhostButton}" Content="Live log"
+              Margin="8,0,0,0" Visibility="Collapsed" Click="btnLiveLog_Click"/>
+      <TextBlock x:Name="lblViewing" VerticalAlignment="Center" Margin="14,0,0,0" FontSize="12.5"
+                 Foreground="{DynamicResource MutedBrush}" Visibility="Collapsed" TextTrimming="CharacterEllipsis" MaxWidth="420"/>
+    </StackPanel>
+
+    <Border Grid.Row="4" CornerRadius="10" Background="#0B1220" Padding="2" Margin="0,8,0,0">
+      <TextBox x:Name="txtLog" IsReadOnly="True" BorderThickness="0" Background="#0B1220"
+               Foreground="#00FF41" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12.5"
+               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+               TextWrapping="NoWrap" Padding="12"/>
+    </Border>
+
+    <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,14,0,0">
+      <Button x:Name="btnCancel" Style="{StaticResource BigPrimaryButton}"
+              Content="Cancel" Visibility="Collapsed" Click="btnCancel_Click"/>
+      <Button x:Name="btnCompleted" Style="{StaticResource BigPrimaryButton}"
+              Content="Build Completed" IsEnabled="False" Visibility="Collapsed"/>
+      <Button x:Name="btnNewBuild" Style="{StaticResource BigPrimaryButton}" Margin="10,0,0,0"
+              Content="Start a new build" Visibility="Collapsed" Click="btnNewBuild_Click"/>
+      <Button x:Name="btnGoError" Style="{StaticResource GhostButton}" Margin="10,0,0,0"
+              Content="View error" Visibility="Collapsed" VerticalAlignment="Center" Click="btnGoError_Click"/>
+
+      <Button x:Name="btnCopy" Style="{StaticResource GhostButton}" Content="Copy" Margin="16,0,0,0" Click="btnCopy_Click"/>
+      <Button x:Name="btnSave" Style="{StaticResource GhostButton}" Content="Export log&#x2026;" Margin="8,0,0,0" Click="btnSave_Click"/>
+      <Button x:Name="btnClear" Style="{StaticResource GhostButton}" Content="Clear" Margin="8,0,0,0" Click="btnClear_Click"/>
+      <TextBlock x:Name="lblEmpty" VerticalAlignment="Center" Margin="14,0,0,0"
+                 Foreground="{DynamicResource MutedBrush}" FontSize="12.5"
+                 Text="No build has run yet. Output appears here when you start a build."/>
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window Image Builder — User Guide</title>
+<style>
+  :root{
+    --ink:#16223b; --muted:#5b6b86; --line:#e0e7f3; --bg:#f5f7fb;
+    --blue:#2b7bff; --blue-dk:#1b3a6b; --card:#ffffff; --code:#0b1220; --codetx:#d6e2f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.6;}
+  .wrap{max-width:880px;margin:0 auto;padding:48px 24px 96px;}
+  header.hero{background:linear-gradient(135deg,#13294f,#1b3a6b);color:#fff;border-radius:16px;
+    padding:34px 36px;margin-bottom:34px;}
+  .logo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;
+    width:44px;height:44px;margin-bottom:16px;}
+  .logo span{background:#5aa0ff;border-radius:4px;display:block;}
+  header.hero h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.3px;}
+  header.hero p{margin:8px 0 0;color:#bcd2f5;font-size:15px;}
+  .ver{display:inline-block;margin-top:14px;background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;font-size:12.5px;color:#dbe7ff;}
+  h2{font-size:21px;margin:38px 0 6px;color:var(--blue-dk);border-bottom:2px solid var(--line);padding-bottom:8px;}
+  h3{font-size:16px;margin:22px 0 4px;color:var(--ink);}
+  h4{font-size:14.5px;margin:16px 0 4px;color:var(--blue-dk);font-weight:600;}
+  p,li{font-size:15px;}
+  .muted{color:var(--muted);}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:14px 0;}
+  code,kbd{background:#eef2fb;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+    font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;color:#1b3a6b;}
+  pre{background:var(--code);color:var(--codetx);border-radius:10px;padding:14px 16px;overflow:auto;
+    font-family:"Cascadia Mono",Consolas,monospace;font-size:13px;line-height:1.5;}
+  pre code{background:none;border:none;color:inherit;padding:0;}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top;}
+  th{background:#eef3fb;color:var(--blue-dk);}
+  .note{border-left:4px solid var(--blue);background:#f0f6ff;border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0;}
+  .toc{columns:2;column-gap:28px;}
+  .toc a{color:var(--blue-dk);text-decoration:none;}
+  .toc a:hover{text-decoration:underline;}
+  ul.tight{margin:6px 0;padding-left:22px;}
+  footer{margin-top:48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:18px;}
+  a{color:var(--blue);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="logo"><span></span><span></span><span></span><span></span></div>
+    <h1>Window Image Builder</h1>
+    <p>User guide — build deployment-ready Windows images with the right drivers baked in.</p>
+    <div class="ver">Community Version 1.1.0 &nbsp;·&nbsp; .NET 10 · WPF · DISM engine &nbsp;·&nbsp; LABDEMO</div>
+  </header>
+
+  <div class="card toc">
+    <strong>Contents</strong>
+    <div><a href="#what">1. What it is</a></div>
+    <div><a href="#prereq">2. Before you start</a></div>
+    <div><a href="#work">3. The working folder &amp; disk space</a></div>
+    <div><a href="#flow">4. Step-by-step</a></div>
+    <div><a href="#dell">5. OEM driver catalogs (Dell · HP · Lenovo)</a></div>
+    <div><a href="#vendors">6. Local drive &amp; manual packs</a></div>
+    <div><a href="#settings">7. Settings — every option</a></div>
+    <div><a href="#integrate">8. Build, Log &amp; output</a></div>
+    <div><a href="#tips">9. Tips &amp; troubleshooting</a></div>
+    <div><a href="#disclaimer">10. Disclaimer</a></div>
+  </div>
+
+  <h2 id="what">1. What it is</h2>
+  <p>Window Image Builder is a DISM-based tool for producing deployment-ready Windows images with the
+  correct drivers already integrated. You move left to right through the rail: pick a base image, choose
+  driver packs, set cleanup and provisioning, then integrate to a bootable ISO or an updated offline image.
+  It wraps the standard Windows servicing tools (DISM for mounting/injection, <code>oscdimg</code> for ISO
+  creation) behind a simple wizard, and adds first-class online driver catalogs for Dell, HP and Lenovo.</p>
+
+  <h2 id="prereq">2. Before you start</h2>
+  <table>
+    <tr><th>Requirement</th><th>Why</th></tr>
+    <tr><td>Windows 64-bit, <strong>run as Administrator</strong></td><td>DISM mounts the offline image, which needs elevation.</td></tr>
+    <tr><td>Windows ADK — <strong>Deployment Tools</strong> (<code>oscdimg.exe</code>)</td><td>Required to write bootable ISOs. Install the minimum feature from <em>Settings → Prerequisites</em>.</td></tr>
+    <tr><td>Windows ADK — <strong>Windows PE add-on</strong> <em>(optional)</em></td><td>Only needed if you tick <em>"Also inject storage drivers into the boot image"</em> (for RAID / Intel VMD machines). A <strong>separate download</strong> from the Deployment Tools, installed at the <strong>same ADK version</strong>. The Prerequisites tab shows it in amber when missing; the build warns before it starts. Not needed for AHCI/NVMe targets or VMs.</td></tr>
+    <tr><td><strong>Internet</strong></td><td>For online Dell / HP / Lenovo catalog downloads, the ADK download, and Microsoft 365 provisioning (which downloads on the <em>target</em> at first boot).</td></tr>
+    <tr><td><strong>≥ 300 GB free</strong> on the working drive</td><td>Mounting a WIM, staging drivers, temporary copies, and a multi-gigabyte ISO add up. The Prerequisites tab flags anything under 300 GB.</td></tr>
+  </table>
+
+  <h2 id="work">3. The working folder &amp; disk space</h2>
+  <p>All the heavy lifting — mounting the WIM, staging drivers, and assembling the ISO — happens in a
+  <strong>working folder</strong>. By default it sits next to your source image, or under
+  <code>%TEMP%\WinIDI-Work</code>; if left unset the engine falls back to
+  <code>%ProgramData%\WinImageDriverIntegrator</code>. You can redirect it on the
+  <em>Build</em> screen (<em>Working folder → Browse</em>).</p>
+  <div class="note">Put the working folder on a fast drive with <strong>at least 300 GB free</strong>.
+  Build logs are written to a <code>logs</code> subfolder of the working folder. The
+  <em>Settings → Prerequisites</em> tab shows the working drive and its free space, and turns red below 300 GB.</div>
+  <p>Downloaded driver packs are cached under <code>…\WinIDI-Work\downloads</code> and reused on later
+  builds, so you don't re-download the same pack. Each model's cached revision is tracked: when the catalog
+  lists a <strong>newer revision</strong> for a model, the stale copy (and its extracted folder) is removed
+  and the latest is fetched automatically; otherwise the cached pack is extracted and injected as-is.</p>
+
+  <p>After a successful build the temporary folders (the mount, the <code>extracted</code> driver tree, and
+  any ISO-staging folders) are cleaned up automatically &mdash; only the <code>downloads</code> <code>.zip</code>
+  cache is kept, so the next build is faster but the working drive isn't left full of scratch files.</p>
+
+  <h2 id="flow">4. Step-by-step</h2>
+  <ol>
+    <li><strong>Home</strong> — start a new build.</li>
+    <li><strong>Image</strong> — choose the base Windows image (WIM/ESD/ISO source) and the edition(s) to service.</li>
+    <li><strong>Drivers</strong> — pick an OEM (Dell / HP / Lenovo) and load its online catalog, or add an extracted folder via Local drive (sections 5–6).</li>
+    <li><strong>Settings</strong> — Debloat, Provisioning, MSIX/AppX, and the Prerequisites check (section 7).</li>
+    <li><strong>Build</strong> — review the summary (optionally Save / Load a template), set the output ISO and working folder, then Start Build — the app jumps to the Log page to run it (section 8).</li>
+  </ol>
+
+  <h2 id="dell">5. OEM driver catalogs (Dell · HP · Lenovo)</h2>
+  <p>Driver packs are a first-class, built-in online source for all three major business OEMs. In
+  <em>Drivers</em>, choose <strong>Online (OEM catalog)</strong>, pick the <strong>vendor</strong>
+  (Dell, HP or Lenovo) and the OS, click <em>Reload</em>, then search your model (e.g. <code>PB13250</code>)
+  or click <em>Detect</em> to match the current machine. Tick the pack(s) and continue. You can switch
+  vendors and tick packs from more than one — selections are kept by value, so they survive a reload.</p>
+  <p>Each vendor publishes a machine-readable driver-pack catalog, which is what makes this possible:</p>
+  <ul class="tight">
+    <li><strong>Dell</strong> — the full <strong>Driver Pack Catalog</strong> (the Dell Command | Deploy catalog: Latitude, OptiPlex, Precision and Tablets, including older models such as the Latitude 5420), merged with the newer Family Driver Packs (Dell Pro / Pro Max). Packs are <code>.zip</code> or <code>.cab</code>, one per model/OS; each row is tagged with its source.</li>
+    <li><strong>HP</strong> — <code>HPClientDriverPackCatalog.cab</code> (a CAB holding an XML that maps each model + OS to a SoftPaq); packs are self-extracting <code>.exe</code> SoftPaqs.</li>
+    <li><strong>Lenovo</strong> — <code>catalogv2.xml</code>, listing each model's SCCM/MDT driver pack; packs are self-extracting <code>.exe</code>.</li>
+  </ul>
+  <p>The tool downloads the pack, then extracts it for you and hands the resulting <code>.inf</code> tree
+  straight to DISM. Dell <code>.zip</code> packs unzip directly; HP SoftPaqs are extracted with
+  <code>/s /e /f</code> and Lenovo packs with <code>/VERYSILENT /EXTRACT=YES</code> — no manual unpacking.</p>
+  <div class="note">HP and Lenovo catalog support is new. If a particular vendor pack uses different
+  silent-extract switches and produces no <code>.inf</code> files, extract it by hand and add the folder via
+  <em>Local drive</em> (section 6) — the Log shows exactly which extract command was tried.</div>
+
+  <h2 id="vendors">6. Local drive &amp; manual packs</h2>
+  <p>For anything outside the three online catalogs (Surface, an older pack, an air-gapped build, or a pack
+  you've already extracted), switch <em>Drivers</em> to <strong>Local drive (.zip / .cab / folder)</strong>
+  and add it yourself. The tool injects any folder that ultimately contains <code>.inf</code> files
+  (it recurses), or a <code>.zip</code> / <code>.cab</code>.</p>
+
+  <h3>Extract a vendor pack by hand (if needed)</h3>
+  <pre><code># HP SoftPaq (.exe) — silent extract to a folder
+sp#####.exe /s /e /f "C:\Drivers\HP-Model"
+
+# Lenovo pack (.exe) — silent extract to a folder
+pack.exe /VERYSILENT /DIR=C:\Drivers\Lenovo-Model /EXTRACT=YES
+
+# .zip / .cab — just extract (7-Zip works fine)
+# right-click → 7-Zip → Extract to "Vendor-Model\"</code></pre>
+
+  <h3>Use the Local drive option</h3>
+  <ol>
+    <li>In <em>Drivers</em>, switch to <strong>Local drive (.zip / .cab / folder)</strong>.</li>
+    <li>Click <strong>Add folder…</strong> and select the extracted folder (or <strong>Add files…</strong> for individual <code>.inf</code> / <code>.cab</code> / <code>.zip</code> items).</li>
+    <li>Repeat for additional packs if needed; use <strong>Remove</strong> to drop one.</li>
+    <li>Continue with <em>Next: Settings</em>.</li>
+  </ol>
+
+  <h2 id="settings">7. Settings — every option</h2>
+
+  <h3>Debloat</h3>
+  <p>Tick the provisioned apps you want removed (Xbox components, consumer / sponsored apps, Teams consumer
+  chat, Skype, and so on). Core apps — Store, Calculator, Notepad, Photos, Paint, Snipping Tool — are
+  <strong>always protected</strong>. Leave everything unticked to leave the image as-is.</p>
+  <p><strong>Block consumer app auto-install.</strong> A separate checkbox that stops Windows from silently
+  downloading promoted Store apps (WhatsApp, Spotify, Instagram, TikTok…) on first internet connection — the
+  <em>Content Delivery Manager</em>. This is a <strong>different mechanism</strong> from the app list above:
+  removing provisioned appx strips what's baked into the image, but the Content Delivery Manager re-downloads
+  its own cloud list onto each new user profile the moment it goes online — which is why a debloated image
+  otherwise gets those apps back. The option seeds the reliable per-user keys into the image's
+  <strong>default-user profile</strong> (<code>ContentDeliveryManager\SilentInstalledAppsEnabled=0</code> and
+  related), so every new user inherits them, and adds the machine policy
+  <code>CloudContent\DisableWindowsConsumerFeatures=1</code> (honored on Enterprise/Education; harmless on Pro).
+  It works whether or not you remove any apps above.</p>
+
+  <h3>.NET Framework 3.5 (Features tab)</h3>
+  <p>Tick <strong>Enable .NET Framework 3.5</strong> to turn on the legacy .NET runtime (which also carries
+  2.0 / 3.0) in the image &mdash; for older line-of-business apps that still depend on it. .NET&nbsp;4.x is
+  already built into Windows&nbsp;11, so only 3.5 is offered here.</p>
+  <p>WinIB enables it <strong>offline</strong> during the build with
+  <code>DISM /Enable-Feature /FeatureName:NetFx3 /All /Source:&lt;ISO&gt;\sources\sxs /LimitAccess</code>,
+  taking the payload from the ISO's own <code>sources\sxs</code> folder. That way the deployed PC never has
+  to fetch 3.5 from Windows Update on first use &mdash; the usual failure on offline or locked-down machines.</p>
+  <div class="note">Because the payload lives on the installation media, this is an <strong>ISO-source</strong>
+  feature. If you build from an offline WIM/ESD that has no <code>sources\sxs</code>, the step is skipped with
+  a note in the build log rather than failing the build.</div>
+
+  <h3>Visual C++ Runtimes (Features tab)</h3>
+  <p>Tick <strong>Include Visual C++ Runtimes</strong> to bundle Microsoft's Visual C++ v14 redistributables
+  (shared across Visual Studio 2015&ndash;2026) &mdash; the runtimes a great many desktop apps hard-depend on.
+  WinIB downloads the latest supported version on the build PC, stages it into the image, and installs it
+  <strong>silently at first boot</strong>. x64 and x86 are both included by default (many 32-bit apps need the
+  x86 runtime even on 64-bit Windows); ARM64 is an optional tick for Copilot+ / ARM devices.</p>
+  <p>Unlike .NET&nbsp;3.5 and drivers, the VC++ redistributables are <strong>installers, not DISM packages</strong>,
+  so they can't be injected into the offline image &mdash; they run once on the deployed PC via
+  <code>SetupComplete.cmd</code>, as SYSTEM, after drivers and networking are up. Install results are logged to
+  <code>C:\WIB\Logs\vcredist.log</code>, with exit codes <code>0</code> (installed), <code>3010</code>
+  (installed, reboot pending) and <code>1638</code> (a newer version already present) all treated as success.</p>
+  <div class="note">The download needs internet on the build PC. A failed download is logged and skipped rather
+  than failing the build &mdash; you can always fall back to staging the redists yourself via Files / Scripts.</div>
+
+  <h3>Provisioning (applies to ISO / offline-image builds)</h3>
+  <ul class="tight">
+    <li><strong>Local admin + OOBE</strong> — create a local admin account (default <code>DemoAdmin</code>, editable), No password, Auto sign-in, and Bypass OOBE to skip the setup screens.</li>
+    <li><strong>Regional / keyboard</strong> — Locale (e.g. <code>en-SG</code>) and Keyboard (e.g. <code>0409:00000409</code>). The UI language stays en-US unless a language pack is added.</li>
+    <li><strong>Default wallpaper</strong> — a JPG that becomes the default theme.</li>
+    <li><strong>BGInfo</strong> — a folder copied to <code>C:\BGInfo</code> and run at each logon.</li>
+    <li><strong>Wi-Fi</strong> — a netsh-exported profile (<code>.xml</code>, key=clear) imported for all users at first boot, plus an optional <code>.ps1</code> that runs once after drivers install (e.g. an AX211 profile script).</li>
+    <li><strong>Microsoft 365 Apps</strong> — tick to enable, then choose edition (enterprise / business), update channel (Current / Monthly Enterprise / Semi-Annual) and architecture (64/32-bit). At first boot the target downloads the Office Deployment Tool and installs M365 <strong>silently</strong> from Microsoft's CDN; the install language follows the image. Requires internet on the target; it logs to <code>%TEMP%\WIB-M365.log</code>.</li>
+    <li><strong>Windows Update</strong> &mdash; tick to enable, then choose how updates are sourced. <em>Auto</em> finds the latest cumulative update for the image's Windows version on the Microsoft Update Catalog, downloads it on the build PC, and slipstreams it with DISM during the build (the download can be several hundred MB and needs internet on the build PC). Or pick <em>your own folder</em> of <code>.msu</code> / <code>.cab</code> packages (e.g. exported from WSUS). Either way, DISM cannot query Windows Update live for an offline image, so the deployed PC still receives newer updates from Windows Update as normal.</li>
+    <li><strong>Partition layout (ISO clean install)</strong> &mdash; vendor-neutral UEFI/GPT layouts. <em>Windows default</em> leaves partitioning to Setup (you pick the disk during install). The <em>OEM Ready Image</em> (1500&nbsp;MB ESP) and <em>Standard UEFI</em> (500&nbsp;MB ESP) presets create ESP&nbsp;+&nbsp;MSR&nbsp;+&nbsp;OS&nbsp;(fills the disk)&nbsp;+&nbsp;a <strong>WINRETOOLS recovery partition</strong>, then run Setup fully unattended. <strong>These presets WIPE Disk&nbsp;0</strong>; validate in a VM before any real machine. See <em>How the partition presets work</em> below.</li>
+  </ul>
+
+  <h3>How the partition presets work</h3>
+  <p>The presets are <strong>vendor-neutral</strong> — "OEM Ready Image" just refers to the factory <em>sizing</em>
+  convention (a large 1500&nbsp;MB ESP), not to any specific manufacturer. Both presets produce the same kind of
+  UEFI/GPT layout on any UEFI machine (Dell, HP, Lenovo, whitebox, or VM); only the partition sizes differ.</p>
+  <p>When you pick a preset, the tool writes a <code>windowsPE</code>-pass <code>&lt;DiskConfiguration&gt;</code> into
+  the <code>autounattend.xml</code> at the ISO root. During a clean install, Windows Setup reads that answer file
+  and partitions <strong>Disk&nbsp;0</strong> for you — no interactive "Where do you want to install Windows?"
+  screen. The disk is created with four partitions:</p>
+  <table>
+    <thead><tr><th>#</th><th>Partition</th><th>OEM Ready Image</th><th>Standard UEFI</th><th>Format</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Recovery (WINRETOOLS)</td><td>1000 MB</td><td>1000 MB</td><td>NTFS</td></tr>
+      <tr><td>2</td><td>EFI System (ESP)</td><td>1500 MB</td><td>500 MB</td><td>FAT32</td></tr>
+      <tr><td>3</td><td>Microsoft Reserved (MSR)</td><td>128 MB</td><td>16 MB</td><td>&mdash;</td></tr>
+      <tr><td>4</td><td>Windows (OS, C:)</td><td>fills the disk</td><td>fills the disk</td><td>NTFS</td></tr>
+    </tbody>
+  </table>
+  <p>Key mechanics:</p>
+  <ul class="tight">
+    <li><strong>It wipes Disk&nbsp;0.</strong> <code>WillWipeDisk</code> is set, so everything on disk 0 is erased
+    before the new layout is created. That is why these presets must be validated in a VM first.</li>
+    <li><strong>Fully unattended apply.</strong> Setup installs the image to partition&nbsp;4 (<code>InstallTo</code>)
+    and accepts the EULA automatically, so the disk and image steps need no clicks. (The tool exports a single
+    edition into <code>install.wim</code>, so there is nothing to choose.)</li>
+    <li><strong>Recovery partition first, by design.</strong> The WINRETOOLS partition is created at the front of
+    the disk and the OS partition uses <code>Extend</code> to consume the rest. A static answer file can't compute
+    "disk size minus recovery", so an <code>Extend</code>'d OS can only sit last — placing recovery first is the
+    Microsoft-documented way to get both an OS that fills the disk <em>and</em> a dedicated recovery partition.
+    It's functionally equivalent to a vendor's end-placed recovery (WinRE still lives in its own partition); the
+    only practical difference is cosmetic ordering and that a front recovery isn't auto-grown by later feature
+    updates.</li>
+    <li><strong>Proper WinRE partition.</strong> Partition&nbsp;1 is tagged with the Windows Recovery type GUID
+    (<code>DE94BBA4-06D1-4D40-A16A-BFD50179D6AC</code>) so Windows places <code>winre.wim</code> there and
+    <code>reagentc /info</code> reports recovery as enabled.</li>
+    <li><strong>Why a 1500&nbsp;MB ESP?</strong> OEM factory images use a large ESP for headroom — firmware-capsule
+    updates, multiple boot loaders, BitLocker. The stock ~100–300&nbsp;MB ESP can get tight over time. Pick
+    <em>OEM Ready Image</em> to match that; pick <em>Standard UEFI</em> for a leaner, general-purpose layout.</li>
+    <li><strong>Default = hands-off.</strong> Leaving the layout on <em>Windows default</em> writes no
+    <code>DiskConfiguration</code> at all — Setup behaves exactly as before (you pick/keep partitions during the
+    install), and modern Setup already creates an end-placed recovery partition on its own.</li>
+  </ul>
+
+  <h3>Boot image drivers (Drivers page)</h3>
+  <p>On the Drivers page, <strong>"Also inject storage drivers into the boot image"</strong> adds the selected
+  storage-controller drivers (Intel RST / VMD) into <code>boot.wim</code> — both WinPE (index&nbsp;1) and Setup
+  (index&nbsp;2) — so Windows Setup can see the disk on machines with <strong>RAID / Intel VMD</strong> enabled in
+  BIOS, with no manual <em>Load Driver</em>. ISO builds only; it makes the build a little slower and
+  <code>boot.wim</code> larger. Leave it off for AHCI/NVMe machines or VMs.</p>
+  <div class="note">This option needs the <strong>Windows PE add-on for the Windows ADK</strong> (a separate
+  download from the Deployment Tools / oscdimg). Install it at the same ADK version on the build PC; the
+  <em>Settings → Prerequisites</em> tab shows whether it's present, and the build warns up-front if it's
+  missing rather than failing mid-way with a cryptic DISM error.</div>
+
+  <h3>MSIX / AppX</h3>
+  <p>Add <code>.msix</code> / <code>.appx</code> packages to provision into the image
+  (DISM <code>/Add-ProvisionedAppxPackage</code>).</p>
+
+  <h3>Files / Scripts</h3>
+  <p>Ship your own payloads and run scripts at first boot. Two lists, each capped at 10:</p>
+  <ul class="tight">
+    <li><strong>First-boot scripts (.ps1)</strong> — run top-to-bottom in the order listed. They're staged to
+    <code>C:\WIB\Scripts</code> (numbered <code>01-</code>, <code>02-</code>…) and launched from
+    <code>SetupComplete.cmd</code> at first boot. Each call blocks until the script exits, so they run as a
+    <strong>daisy chain</strong> — use the order numbers to sequence dependencies.</li>
+    <li><strong>First-boot files &amp; folders</strong> — documents, installers, any payload. Copied to
+    <code>C:\WIB\Files</code> on the deployed PC (folders keep their name) and exposed to your scripts via
+    the <code>%WIB_FILES%</code> environment variable, e.g.
+    <code>Start-Process "$env:WIB_FILES\app\setup.exe"</code>.</li>
+  </ul>
+  <div class="note">Scripts run as <strong>SYSTEM</strong> after drivers install, with no user signed in — keep
+  installers silent and avoid per-user/UI actions. Networking is up (drivers are already in), and the whole
+  list is saved into build templates.</div>
+
+  <p><strong>Worked example — Visual C++ Redistributables.</strong> A common first-boot job. Add
+  <code>vc_redist.x64.exe</code> and <code>vc_redist.x86.exe</code> (Microsoft's 2015–2022 / VC++ 14.x
+  runtimes) to the <em>Files</em> list, and a short <code>.ps1</code> to the <em>Scripts</em> list that
+  installs each silently from <code>%WIB_FILES%</code>, e.g.
+  <code>Start-Process "$env:WIB_FILES\vc_redist.x64.exe" -ArgumentList '/install','/quiet','/norestart' -Wait</code>.
+  Add <strong>both x64 and x86</strong> — many 32-bit apps need the x86 runtime even on 64-bit Windows. Treat
+  exit codes <code>0</code> (installed), <code>3010</code> (installed, reboot pending) and <code>1638</code>
+  (a newer version already present) as success.</p>
+
+  <h3>Prerequisites</h3>
+  <p>Live status indicators: the <strong>ADK Deployment Tools</strong> (<code>oscdimg</code>, required for
+  bootable ISOs), the <strong>Windows PE add-on</strong> (amber/optional — only needed when you tick
+  <em>inject storage drivers into the boot image</em>), <strong>internet</strong>, and the <strong>working
+  drive's free space</strong> (300 GB). Re-check on demand, install the minimum ADK feature in one click,
+  or open the ADK / WinPE add-on pages.</p>
+
+  <h4>Installing the Windows PE add-on</h4>
+  <p>The WinPE add-on is a <strong>separate installer</strong> from the main ADK — the Deployment Tools
+  (<code>oscdimg</code>) do <em>not</em> include it (Microsoft split WinPE into its own download from the
+  Windows&nbsp;10 1809 ADK onward). You only need it for boot-image servicing; for everything else you can
+  ignore the amber indicator. To install it:</p>
+  <ol class="tight">
+    <li>On the build PC, note your installed <strong>ADK version</strong> (Settings → Prerequisites shows the
+    Deployment Tools path, which includes the version, e.g. <code>…\Windows Kits\10\…</code>).</li>
+    <li>Click <strong>Open WinPE add-on page</strong> (or go to Microsoft's "Download and install the Windows ADK"
+    page) and download the <strong>"Windows PE add-on for the Windows ADK"</strong> — it <strong>must match the
+    same ADK version</strong> already installed. Mismatched ADK/WinPE versions are the usual cause of boot.wim
+    servicing errors.</li>
+    <li>Run the add-on installer and select the <strong>Windows Preinstallation Environment</strong> feature
+    (it installs to <code>…\Assessment and Deployment Kit\Windows Preinstallation Environment\</code>). Requires
+    administrator approval.</li>
+    <li>Back in WinIB, click <strong>Re-check</strong> — the Windows PE add-on indicator turns green.</li>
+  </ol>
+  <div class="note">The add-on detection looks for the WinPE optional-component packages
+  (<code>…\Windows Preinstallation Environment\amd64\WinPE_OCs</code>) or the baseline <code>winpe.wim</code>.
+  If the indicator stays amber after installing, confirm the add-on version matches the ADK version, then
+  Re-check. If you start a boot-image build without it, WinIB warns up-front (and the build log explains any
+  failure) rather than dropping a cryptic DISM error mid-build.</div>
+
+  <h2 id="integrate">8. Build, Log &amp; output</h2>
+  <p>On the <em>Build</em> page, review the summary, set the output ISO path (ISO mode) or update the offline
+  image in place, and confirm the working folder. <strong>Save template</strong> writes the whole
+  configuration (image + editions, OEM and local driver picks, debloat, all provisioning incl. Windows Update
+  and M365, MSIX, and paths) to a <code>.wibtemplate</code> file; <strong>Load template</strong> brings it back
+  for a future build. Click <strong>Start Build</strong> and the app moves to the <strong>Log</strong> page —
+  that's the build console.</p>
+  <p>On the Log page you get a live log, a progress bar, status, and a <strong>Cancel</strong> button while it
+  runs (Cancel safely unmounts). The engine mounts the image, injects the chosen drivers, applies Windows
+  updates / debloat / provisioning / MSIX, and — in ISO mode — writes a bootable ISO with <code>oscdimg</code>.
+  While a build runs the app <strong>locks down</strong>: Home, Image, Drivers and Settings are disabled and
+  only the Build page, Log and About stay reachable. When it finishes the Log page shows
+  <strong>Build Completed</strong>, a <strong>Start a new build</strong> button, and — if there were any errors
+  or warnings — <strong>View error</strong>, which jumps to the first one in the log. You can <em>Copy</em>,
+  <em>Export log…</em>, or <em>Clear</em> the log, and every build's log is also saved automatically to the
+  <code>logs</code> subfolder of the working folder.</p>
+
+  <h3>Build history &amp; saved logs</h3>
+  <p>Beyond that per-build log file, WinIB keeps a <strong>history of your last 10 builds</strong> so you can
+  read them back later — including after closing and reopening the app. Each build's full log is copied to
+  <code>%ProgramData%\WinImageBuilder\logs</code>, and the Log page has a <strong>Recent builds</strong>
+  dropdown listing the last ten (successes <em>and</em> failures, each tagged with the date, driver count and
+  result). Pick one to load it read-only; the <strong>Open log&hellip;</strong> button opens any
+  <code>.log</code> from disk; and the <strong>Live log</strong> button switches back to the current session.
+  Opening the Log page (or <em>View Log</em> from Home) after a restart now shows your most recent saved build
+  instead of a blank console. Older entries are pruned automatically once you pass ten.</p>
+
+  <div class="note"><strong>Make bootable USB installation media:</strong> once the ISO is built, write it to a
+  USB flash drive with <a href="https://rufus.ie">Rufus</a> (rufus.ie) — select the ISO, pick the USB drive,
+  keep the standard Windows installation settings, and click Start. Boot the target from that USB to deploy
+  the image with your drivers already baked in.</div>
+
+  <h2 id="tips">9. Tips &amp; troubleshooting</h2>
+  <ul class="tight">
+    <li>Always run elevated — DISM can't mount otherwise.</li>
+    <li>No ISO? Install the ADK Deployment Tools from <em>Settings → Prerequisites</em>.</li>
+    <li>Keep 300 GB+ free on the working drive; redirect it to a roomy disk on the Build screen.</li>
+    <li>M365 not installing on the target? It needs internet at first boot — check <code>%TEMP%\WIB-M365.log</code>.</li>
+    <li>Online OEM packs (Dell / HP / Lenovo) are extracted for you; only <em>Local drive</em> manual packs need extracting to <code>.inf</code> folders first.</li>
+    <li>Save a <code>.wibtemplate</code> on the Build page to reuse a whole configuration later (Load template).</li>
+    <li>To deploy from a USB stick, write the built ISO to a flash drive with <a href="https://rufus.ie">Rufus</a>, then boot the target from it.</li>
+  </ul>
+
+  <h2 id="disclaimer">10. Disclaimer</h2>
+  <div class="note">
+    This application is developed by an individual and is <strong>not an official tool of, nor affiliated with or endorsed by, any hardware or software vendor</strong> (Dell, HP, Lenovo, Microsoft, etc.). Its purpose is to assist with integrating driver packs and updates into Windows 10 and Windows 11 builds for demonstration and lab use. It may be applied to production images provided they go through your organisation&rsquo;s proper testing and certification process. The software is provided <strong>&ldquo;as is&rdquo;</strong>, without warranty of any kind, express or implied; use it at your own risk. It is free to use and best suited to lab environments and demo machines. It is maintained by the developer, Jay-R Barrios (<a href="https://www.jayrbarrios.com">www.jayrbarrios.com</a>), on a best-effort basis, with no guarantee of updates, fixes, or support.
+  </div>
+
+  <footer>
+    Window Image Builder · Community Version 1.1.0 · .NET 10 · WPF · DISM engine<br>
+    LABDEMO — Jay-R Barrios · <a href="https://jayrbarrios.com">jayrbarrios.com</a>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<UserControl x:Class="WinImageDriverIntegrator.Views.ImageView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource ContentBgBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="30,26">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Image"/>
+      <TextBlock Style="{StaticResource PageSub}"
+                 Text="Pick the base Windows image to service, and the edition(s) to inject."/>
+
+      <!-- source -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource FieldLabel}" Text="INJECT INTO"/>
+          <Border Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1" CornerRadius="9"
+                  Padding="3" HorizontalAlignment="Left" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="rbIso"     Style="{StaticResource Seg}" GroupName="target"
+                           Content="ISO file" Checked="Target_Changed"/>
+              <RadioButton x:Name="rbOffline" Style="{StaticResource Seg}" GroupName="target"
+                           Content="Offline image (WIM / ESD)" Checked="Target_Changed"/>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Style="{StaticResource FieldLabel}" Text="SOURCE FILE"/>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="txtPath" Grid.Column="0" Style="{StaticResource PathBox}"
+                     Text="" Margin="0,0,10,0"/>
+            <Button x:Name="btnSelect" Grid.Column="1" Style="{StaticResource GhostButton}"
+                    Content="Select&#x2026;" Click="btnSelect_Click"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- editions -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource FieldLabel}" Text="EDITIONS TO INJECT (READ FROM THE IMAGE)"/>
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10"
+                  MinHeight="90" MaxHeight="220" Padding="2">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="lstEditions">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <CheckBox Content="{Binding Display}" IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                              Margin="9,7" FontSize="13" Foreground="{DynamicResource InkBrush}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+          <TextBlock x:Name="lblStatus" Margin="2,9,0,0" FontSize="12.5"
+                     Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                     Text="Choose ISO or Offline image, then Select&#x2026; to read the editions."/>
+          <TextBlock Margin="2,8,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                     Text="Tip: match the image's feature update to the driver pack (e.g. a 25H2 image &#8594; a 25H2 pack)."/>
+        </StackPanel>
+      </Border>
+
+      <!-- wizard -->
+      <Grid Margin="0,22,0,0">
+        <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right"
+                Content="Next: Drivers &#8594;" Click="btnNext_Click"/>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

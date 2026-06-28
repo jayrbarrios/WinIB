@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>WinImageDriverIntegrator</RootNamespace>
+    <AssemblyName>Window-Image-Builder</AssemblyName>
+    <Version>1.1.0</Version>
+    <Company>LABDEMO</Company>
+    <Product>Window Image Builder</Product>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+
+  <!--
+    To ship a self-contained single-file build (no .NET install needed on the
+    target), publish in Release for RuntimeIdentifier win-x64 with these MSBuild
+    properties set true: SelfContained, PublishSingleFile, and
+    IncludeNativeLibrariesForSelfExtract. (The exact dotnet publish command line
+    is in the build notes.) Day-to-day F5 builds stay framework-dependent and
+    fast; the publish flags are intentionally not baked into this project file.
+  -->
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Docs\Window-Image-Builder-Guide.html">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Docs\Window-Image-Builder-Guide.docx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

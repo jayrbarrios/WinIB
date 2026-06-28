@@ -1,0 +1,119 @@
+<Window x:Class="WinImageDriverIntegrator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Window Image Builder"
+        Icon="app.ico"
+        Width="1300" Height="850" MinWidth="900" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}"
+        Background="{DynamicResource ContentBgBrush}">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44" ResizeBorderThickness="6"
+                  GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+  </WindowChrome.WindowChrome>
+
+  <Border x:Name="RootBorder">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="44"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- ===== title bar ===== -->
+      <Grid Grid.Row="0" Background="{StaticResource NavyBarBrush}">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+          <Border Width="22" Height="22" CornerRadius="6" Margin="0,0,10,0">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#2B7BFF" Offset="0"/>
+                <GradientStop Color="#0A4FD0" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <Grid Width="13" Height="13">
+              <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Rectangle Grid.Row="0" Grid.Column="0" Fill="White" Margin="0,0,1,1"/>
+              <Rectangle Grid.Row="0" Grid.Column="1" Fill="White" Margin="1,0,0,1"/>
+              <Rectangle Grid.Row="1" Grid.Column="0" Fill="White" Margin="0,1,1,0"/>
+              <Rectangle Grid.Row="1" Grid.Column="1" Fill="White" Margin="1,1,0,0"/>
+            </Grid>
+          </Border>
+          <TextBlock Text="Window Image Builder" Foreground="#EAF0FB"
+                     FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
+                    Margin="0,0,6,0" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button x:Name="BtnTheme" Style="{StaticResource CaptionButton}" Content="&#xE708;" Click="BtnTheme_Click" ToolTip="Toggle dark mode"/>
+          <Button x:Name="BtnMin"   Style="{StaticResource CaptionButton}"      Content="&#xE921;" Click="BtnMin_Click"/>
+          <Button x:Name="BtnMax"   Style="{StaticResource CaptionButton}"      Content="&#xE922;" Click="BtnMax_Click"/>
+          <Button x:Name="BtnClose" Style="{StaticResource CloseCaptionButton}" Content="&#xE8BB;" Click="BtnClose_Click"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- ===== body: rail + content ===== -->
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="200"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- rail -->
+        <DockPanel Grid.Column="0" Background="{StaticResource RailBrush}" LastChildFill="True">
+          <TextBlock DockPanel.Dock="Bottom" Foreground="#6F7E98" FontSize="11"
+                     Margin="14,10,12,12" Text="Community v1.1"/>
+          <ListBox x:Name="NavList" Style="{StaticResource NavList}"
+                   ItemContainerStyle="{StaticResource NavItem}"
+                   Margin="10,14,10,0" SelectionChanged="NavList_SelectionChanged">
+            <ListBoxItem Tag="home">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE80F;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Home" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="image">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE91B;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Image" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="drivers">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE772;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Drivers" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="settings">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE713;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Settings" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="integrate">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE895;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Build" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="log">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE8FD;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Log" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+            <ListBoxItem Tag="about">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE946;" Margin="0,0,11,0" VerticalAlignment="Center"/>
+                <TextBlock Text="About" VerticalAlignment="Center"/>
+              </StackPanel>
+            </ListBoxItem>
+          </ListBox>
+        </DockPanel>
+
+        <!-- content -->
+        <ContentControl x:Name="MainContent" Grid.Column="1" TextElement.Foreground="{DynamicResource InkBrush}"/>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

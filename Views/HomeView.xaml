@@ -1,0 +1,87 @@
+<UserControl x:Class="WinImageDriverIntegrator.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource ContentBgBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="30,26">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Home"/>
+      <TextBlock Style="{StaticResource PageSub}"
+                 Text="Build deployment-ready Windows images with the right drivers baked in."/>
+
+      <!-- stat row -->
+      <Grid Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="DRIVER SOURCE"/>
+            <TextBlock x:Name="lblDriverSrc" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Text="Not set"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="BASE IMAGE"/>
+            <TextBlock x:Name="lblBaseImg" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Text="Not set"/>
+          </StackPanel>
+        </Border>
+        <Border Grid.Column="4" Style="{StaticResource Card}">
+          <StackPanel>
+            <TextBlock Style="{StaticResource FieldLabel}" Text="PROVISIONING"/>
+            <TextBlock x:Name="lblProv" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Text="Off"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- last build -->
+      <Border Style="{StaticResource Card}">
+        <StackPanel Orientation="Horizontal">
+          <Grid Width="34" Height="34" VerticalAlignment="Center" Margin="0,0,16,0">
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Rectangle Grid.Row="0" Grid.Column="0" Fill="#2B7BFF" RadiusX="2" RadiusY="2" Margin="0,0,2,2"/>
+            <Rectangle Grid.Row="0" Grid.Column="1" Fill="#2B7BFF" RadiusX="2" RadiusY="2" Margin="2,0,0,2"/>
+            <Rectangle Grid.Row="1" Grid.Column="0" Fill="#2B7BFF" RadiusX="2" RadiusY="2" Margin="0,2,2,0"/>
+            <Rectangle Grid.Row="1" Grid.Column="1" Fill="#2B7BFF" RadiusX="2" RadiusY="2" Margin="2,2,0,0"/>
+          </Grid>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource InkBrush}" Text="Last build"/>
+            <TextBlock x:Name="lblLastMeta" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                       Text="No builds yet &#8211; start your first build to see it here."/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- success toast (only after a real build) -->
+      <Border x:Name="toastDone" Margin="0,16,0,0" CornerRadius="12" Background="{DynamicResource GreenSoftBrush}"
+              BorderBrush="#C7ECD2" BorderThickness="1" Padding="16,14" Visibility="Collapsed">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="{DynamicResource GreenBrush}"
+                  VerticalAlignment="Center" Margin="0,0,13,0">
+            <TextBlock Text="&#x2713;" Foreground="White" FontSize="15" FontWeight="Bold"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="Integration complete!" FontSize="14" FontWeight="SemiBold" Foreground="#1B5E33"/>
+            <TextBlock Text="Drivers have been successfully integrated into the image."
+                       FontSize="12.5" Foreground="#3F6B4E"/>
+          </StackPanel>
+          <Button x:Name="BtnViewLog" Grid.Column="2" Style="{StaticResource PrimaryButton}"
+                  Content="View Log" VerticalAlignment="Center" Click="BtnViewLog_Click"/>
+        </Grid>
+      </Border>
+
+      <!-- actions -->
+      <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+        <Button x:Name="BtnNewBuild" Style="{StaticResource BigPrimaryButton}"
+                Content="Start a new build" Click="BtnNewBuild_Click"/>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

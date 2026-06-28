@@ -1,0 +1,98 @@
+<Window x:Class="WinImageDriverIntegrator.DownloadWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Download driver packs" Width="640" Height="640"
+        MinWidth="560" MinHeight="560" WindowStartupLocation="CenterOwner"
+        FontFamily="{StaticResource UiFont}" Background="{StaticResource ContentBgBrush}">
+  <Grid Margin="22">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- header -->
+    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Download driver packs"/>
+      <TextBlock Style="{StaticResource PageSub}" Margin="0,3,0,0"
+                 Text="Standalone downloader &#8211; saves the vendor pack to a folder. Not part of image creation."/>
+    </StackPanel>
+
+    <!-- vendor / os / load -->
+    <DockPanel Grid.Row="1" Margin="0,0,0,12" LastChildFill="False">
+      <TextBlock DockPanel.Dock="Left" Text="Vendor:" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
+      <ComboBox x:Name="cmbVendor" DockPanel.Dock="Left" Width="180" Height="32" VerticalContentAlignment="Center" Margin="0,0,16,0">
+        <ComboBoxItem Content="Lenovo" IsSelected="True"/>
+        <ComboBoxItem Content="HP"/>
+        <ComboBoxItem Content="Surface  (coming soon)"/>
+      </ComboBox>
+      <TextBlock DockPanel.Dock="Left" Text="OS:" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
+      <ComboBox x:Name="cmbOS" DockPanel.Dock="Left" Width="140" Height="32" VerticalContentAlignment="Center">
+        <ComboBoxItem Content="Windows 11" IsSelected="True"/>
+        <ComboBoxItem Content="Windows 10"/>
+      </ComboBox>
+      <Button x:Name="btnLoad" DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="Load catalog" Click="btnLoad_Click"/>
+    </DockPanel>
+
+    <!-- note -->
+    <TextBlock Grid.Row="2" Margin="0,0,0,12" FontSize="12.5" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+               Text="Downloads the pack as-is (.exe / .msi). Extract it yourself, then add the extracted folder as a &#8220;Local drive&#8221; source in the main window to build your image."/>
+
+    <!-- search -->
+    <Grid Grid.Row="3" Margin="0,0,0,10">
+      <TextBox x:Name="txtSearch" Style="{StaticResource PathBox}" IsReadOnly="False" TextChanged="txtSearch_TextChanged"/>
+      <TextBlock x:Name="phSearch" Text="Search models (filter the list)&#x2026;" IsHitTestVisible="False"
+                 Foreground="#9AA6B6" FontSize="13" VerticalAlignment="Center" Margin="11,0,0,0"/>
+    </Grid>
+
+    <!-- list -->
+    <Border Grid.Row="4" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="10" Background="White" Padding="2">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ItemsControl x:Name="lstPacks">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <CheckBox Content="{Binding Display}" ToolTip="{Binding Display}"
+                        IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                        Checked="Pack_Toggled" Unchecked="Pack_Toggled"
+                        Margin="9,6" FontSize="13" Foreground="{StaticResource InkBrush}"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+
+    <!-- save to -->
+    <Grid Grid.Row="5" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <TextBlock Grid.Column="0" Text="Save to:" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" Margin="0,0,8,0"/>
+      <TextBox x:Name="txtFolder" Grid.Column="1" Style="{StaticResource PathBox}" Margin="0,0,8,0"/>
+      <Button x:Name="btnBrowse" Grid.Column="2" Style="{StaticResource GhostButton}" Content="Browse&#x2026;" Click="btnBrowse_Click"/>
+    </Grid>
+
+    <!-- progress -->
+    <ProgressBar x:Name="bar" Grid.Row="6" Height="8" Margin="0,12,0,0" Minimum="0" Maximum="100"/>
+
+    <!-- status -->
+    <TextBlock x:Name="lblStatus" Grid.Row="7" Margin="0,9,0,0" FontSize="12.5"
+               Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap"
+               Text="Pick Lenovo + an OS, then Load catalog."/>
+
+    <!-- buttons -->
+    <Grid Grid.Row="8" Margin="0,16,0,0">
+      <Button x:Name="btnDownload" HorizontalAlignment="Left" Style="{StaticResource PrimaryButton}"
+              Content="Download selected" Click="btnDownload_Click"/>
+      <Button x:Name="btnClose" HorizontalAlignment="Right" Style="{StaticResource GhostButton}"
+              Content="Close" Click="btnClose_Click"/>
+    </Grid>
+  </Grid>
+</Window>

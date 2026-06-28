@@ -1,0 +1,147 @@
+<UserControl x:Class="WinImageDriverIntegrator.Views.DriversView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource ContentBgBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="30,26">
+      <TextBlock Style="{StaticResource PageTitle}" Text="Drivers"/>
+      <TextBlock Style="{StaticResource PageSub}"
+                 Text="Choose the driver packs to bake in &#8211; an OEM catalog (Dell, HP, Lenovo), a local folder, or downloaded vendor packs."/>
+
+      <!-- source toggle + download launcher -->
+      <Border Style="{StaticResource Card}">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Border Grid.Column="0" Background="{DynamicResource PanelSoftBrush}" BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="1"
+                  CornerRadius="9" Padding="3" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal">
+              <RadioButton x:Name="rbOnline" Style="{StaticResource Seg}" GroupName="src"
+                           Content="Online (OEM catalog)" Checked="Source_Changed"/>
+              <RadioButton x:Name="rbLocal" Style="{StaticResource Seg}" GroupName="src"
+                           Content="Local drive (.zip / .cab / folder)" Checked="Source_Changed"/>
+            </StackPanel>
+          </Border>
+          <Button x:Name="btnDownload" Grid.Column="2" Style="{StaticResource GhostButton}"
+                  Content="Download driver packs&#x2026;" Click="btnDownload_Click"/>
+        </Grid>
+      </Border>
+
+      <!-- ONLINE panel -->
+      <Border x:Name="panelOnline" Style="{StaticResource Card}">
+        <StackPanel>
+          <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="130"/>
+              <ColumnDefinition Width="150"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="cmbVendor" Grid.Column="0" Height="34" VerticalContentAlignment="Center" Margin="0,0,10,0"
+                      SelectionChanged="cmbVendor_Changed">
+              <ComboBoxItem Content="Dell" IsSelected="True"/>
+              <ComboBoxItem Content="HP"/>
+              <ComboBoxItem Content="Lenovo"/>
+            </ComboBox>
+            <ComboBox x:Name="cmbOS" Grid.Column="1" Height="34" VerticalContentAlignment="Center" Margin="0,0,10,0"
+                      SelectionChanged="cmbOS_Changed">
+              <ComboBoxItem Content="Windows 11" IsSelected="True"/>
+              <ComboBoxItem Content="Windows 10"/>
+            </ComboBox>
+            <Grid Grid.Column="2" Margin="0,0,10,0">
+              <TextBox x:Name="txtSearch" Style="{StaticResource PathBox}" IsReadOnly="False"
+                       TextChanged="txtSearch_TextChanged"/>
+              <TextBlock x:Name="phSearch" Text="Search drivers (filter the list)&#x2026;" IsHitTestVisible="False"
+                         Foreground="#9AA6B6" FontSize="13" VerticalAlignment="Center" Margin="11,0,0,0"/>
+            </Grid>
+            <Button x:Name="btnReload" Grid.Column="3" Style="{StaticResource GhostButton}"
+                    Content="Reload" Margin="0,0,8,0" Click="btnReload_Click"/>
+            <Button x:Name="btnDetect" Grid.Column="4" Style="{StaticResource GhostButton}"
+                    Content="Detect" Click="btnDetect_Click"/>
+          </Grid>
+
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10"
+                  MinHeight="120" MaxHeight="300" Padding="2">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ItemsControl x:Name="lstPacks">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <CheckBox Content="{Binding Display}" ToolTip="{Binding Display}"
+                              IsChecked="{Binding IsChecked, Mode=TwoWay}"
+                              Checked="Pack_Toggled" Unchecked="Pack_Toggled"
+                              Margin="9,6" FontSize="13" Foreground="{DynamicResource InkBrush}"/>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+          <TextBlock x:Name="lblStatus" Margin="2,9,0,0" FontSize="12.5"
+                     Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                     Text="Pick an OEM (Dell, HP, Lenovo), click Reload, then tick the pack(s) you need."/>
+        </StackPanel>
+      </Border>
+
+      <!-- LOCAL panel -->
+      <Border x:Name="panelLocal" Style="{StaticResource Card}" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Style="{StaticResource FieldLabel}" Text="LOCAL DRIVER SOURCES (.ZIP / .CAB / EXTRACTED FOLDER)"/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Button x:Name="btnAddFiles" Style="{StaticResource GhostButton}" Content="Add files&#x2026;" Margin="0,0,8,0" Click="btnAddFiles_Click"/>
+            <Button x:Name="btnAddFolder" Style="{StaticResource GhostButton}" Content="Add folder&#x2026;" Margin="0,0,8,0" Click="btnAddFolder_Click"/>
+            <Button x:Name="btnRemoveLocal" Style="{StaticResource GhostButton}" Content="Remove" Click="btnRemoveLocal_Click"/>
+          </StackPanel>
+          <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="10" MinHeight="90" MaxHeight="220">
+            <ListBox x:Name="lstLocal" BorderThickness="0" Background="Transparent" FontSize="13"
+                     Foreground="{DynamicResource InkBrush}">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="Foreground" Value="{DynamicResource InkBrush}"/>
+                  <Setter Property="Padding" Value="9,5"/>
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                          <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource GhostBgBrush}"/>
+                          </Trigger>
+                          <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource GhostHoverBrush}"/>
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </ListBox>
+          </Border>
+          <TextBlock Margin="2,9,0,0" FontSize="12.5" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                     Text="Point at a folder of extracted .INF drivers, or a .zip / .cab. (Tip: downloaded HP/Lenovo/Surface packs land here after you extract them.)"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Boot image (ISO target) -->
+      <CheckBox x:Name="chkBootImage" Margin="2,16,0,0"
+                Content="Also inject storage drivers into the boot image (for RAID / Intel VMD machines)"
+                Checked="chkBootImage_Changed" Unchecked="chkBootImage_Changed"/>
+      <TextBlock Margin="24,2,0,0" FontSize="12" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap"
+                 Text="ISO builds only. Adds the selected storage-controller drivers into boot.wim (WinPE + Setup) so Setup can see the disk on machines with RAID / Intel VMD enabled in BIOS - no manual Load Driver. Makes the build a little slower and boot.wim larger."/>
+
+      <!-- wizard -->
+      <Grid Margin="0,22,0,0">
+        <Button Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
+                Content="&#8592; Back" Click="btnBack_Click"/>
+        <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right"
+                Content="Next: Settings &#8594;" Click="btnNext_Click"/>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

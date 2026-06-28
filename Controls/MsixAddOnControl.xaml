@@ -1,0 +1,65 @@
+<UserControl x:Class="WinImageDriverIntegrator.Controls.MsixAddOnControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             mc:Ignorable="d"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+    <GroupBox Header="MSIX / AppX packages" Padding="8" Margin="0,6,0,0">
+        <StackPanel>
+
+            <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" Foreground="#555">
+                Provisioned into the image offline (DISM /Add-ProvisionedAppxPackage) and installed for
+                all users at first logon. Up to 10 packages.
+            </TextBlock>
+
+            <Border BorderBrush="#CCC" BorderThickness="1" CornerRadius="3" MinHeight="90" Padding="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="180">
+                    <ItemsControl x:Name="PackageList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding DisplayName}"
+                                               ToolTip="{Binding PackagePath}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1"
+                                            Content="Remove"
+                                            Padding="8,1"
+                                            Margin="6,0,0,0"
+                                            Click="RemoveButton_Click" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+
+            <Grid Margin="0,6,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="AddButton" Grid.Column="0"
+                        Content="Add MSIX..." Padding="12,3"
+                        Click="AddButton_Click" />
+                <TextBlock x:Name="CountText" Grid.Column="2"
+                           VerticalAlignment="Center" Foreground="#555" />
+            </Grid>
+
+            <Border Background="#FFF8E1" BorderBrush="#F0D58A" BorderThickness="1"
+                    CornerRadius="3" Padding="8" Margin="0,8,0,0">
+                <TextBlock TextWrapping="Wrap" Foreground="#7A5C00">
+                    Heads up: every MSIX you add is baked into the image, so the more packages you include,
+                    the larger the image becomes and the longer it takes to apply on the target laptop.
+                </TextBlock>
+            </Border>
+
+        </StackPanel>
+    </GroupBox>
+</UserControl>
